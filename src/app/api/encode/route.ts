@@ -15,6 +15,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (text.length > 10000) {
+      return NextResponse.json(
+        { error: 'Text too long (max 10,000 characters)' },
+        { status: 400 }
+      );
+    }
+
     if (!mode || !['full', 'cj', 'ternary', 'stealth'].includes(mode)) {
       return NextResponse.json(
         { error: 'Valid mode is required (full, cj, ternary, stealth)' },

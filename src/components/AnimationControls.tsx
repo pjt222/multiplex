@@ -1,5 +1,8 @@
 'use client';
 
+// Speed slider inversion offset: min (50) + max (500) = 550
+const SPEED_SLIDER_OFFSET = 550;
+
 interface AnimationControlsProps {
   animating: boolean;
   speed: number;
@@ -60,8 +63,8 @@ export function AnimationControls({
             min="50"
             max="500"
             step="50"
-            value={550 - speed}
-            onChange={(e) => onSpeedChange(550 - parseInt(e.target.value))}
+            value={SPEED_SLIDER_OFFSET - speed}
+            onChange={(e) => onSpeedChange(SPEED_SLIDER_OFFSET - parseInt(e.target.value))}
             className="flex-1 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer"
           />
           <span className="text-xs text-gray-400 w-12">{speed}ms</span>

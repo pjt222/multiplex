@@ -1,19 +1,10 @@
 import { promises as fs } from 'fs';
 import path from 'path';
+import { nanoid } from 'nanoid';
 import type { SavedMessage, EncodingMode } from './types';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
-
-// Simple ID generation (8 chars, URL-safe)
-function generateId(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-  let id = '';
-  for (let i = 0; i < 8; i++) {
-    id += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return id;
-}
 
 async function ensureDataDir(): Promise<void> {
   try {
@@ -55,7 +46,7 @@ export async function saveMessage(
     return existing.id;
   }
 
-  const id = generateId();
+  const id = nanoid(8);
   const message: SavedMessage = {
     id,
     text,
@@ -83,26 +74,3 @@ export async function getMessage(id: string): Promise<SavedMessage | null> {
   return messages.find(m => m.id === id) || null;
 }
 
-/**
- * Get recent messages (for admin/debug purposes).
- */
-export async function getRecentMessages(limit = 20): Promise<SavedMessage[]> {
-  const messages = await readMessages();
-  return messages.slice(0, limit);
-}
-
-/**
- * Delete a message by ID.
- */
-export async function deleteMessage(id: string): Promise<boolean> {
-  const messages = await readMessages();
-  const index = messages.findIndex(m => m.id === id);
-
-  if (index === -1) {
-    return false;
-  }
-
-  messages.splice(index, 1);
-  await writeMessages(messages);
-  return true;
-}

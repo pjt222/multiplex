@@ -36,6 +36,9 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 
+# Local notes
+CONTINUE_HERE.md
+
 # Data (keep structure, ignore content)
 data/*.json
 !data/.gitkeep

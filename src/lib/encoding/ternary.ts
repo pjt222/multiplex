@@ -33,7 +33,7 @@ export function decToBalancedTernary(num: number, length: number): Trit[] {
  * Convert balanced ternary trits back to decimal.
  */
 export function balancedTernaryToDec(trits: Trit[]): number {
-  return trits.reduce((acc, trit, i) => {
+  return trits.reduce<number>((acc, trit, i) => {
     return acc + trit * Math.pow(3, trits.length - 1 - i);
   }, 0);
 }

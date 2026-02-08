@@ -15,6 +15,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (symbols.length > 100000) {
+      return NextResponse.json(
+        { error: 'Symbols array too large (max 100,000 elements)' },
+        { status: 400 }
+      );
+    }
+
     if (!mode || !['full', 'cj', 'ternary', 'stealth'].includes(mode)) {
       return NextResponse.json(
         { error: 'Valid mode is required (full, cj, ternary, stealth)' },

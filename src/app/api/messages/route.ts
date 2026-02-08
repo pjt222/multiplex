@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { SaveMessageRequest, SaveMessageResponse, EncodingMode } from '@/lib/types';
-import { saveMessage, getRecentMessages } from '@/lib/db';
+import { saveMessage } from '@/lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -52,15 +52,3 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
-  try {
-    const messages = await getRecentMessages(20);
-    return NextResponse.json({ messages });
-  } catch (error) {
-    console.error('Get messages error:', error);
-    return NextResponse.json(
-      { error: 'Failed to get messages' },
-      { status: 500 }
-    );
-  }
-}

@@ -8,10 +8,8 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const id = searchParams.get('id');
     const text = searchParams.get('text');
-    const mode = searchParams.get('mode') as EncodingMode | null;
+    const mode = searchParams.get('mode');
     const secret = searchParams.get('secret');
-    const format = searchParams.get('format') || 'svg';
-
     // Either get message by ID or use direct parameters
     let messageText: string;
     let messageMode: EncodingMode;
@@ -30,7 +28,7 @@ export async function GET(request: NextRequest) {
       messageSecret = message.secret;
     } else if (text && mode) {
       messageText = text;
-      messageMode = mode;
+      messageMode = mode as EncodingMode;
       messageSecret = secret || undefined;
     } else {
       return NextResponse.json(
@@ -50,17 +48,6 @@ export async function GET(request: NextRequest) {
     // Generate SVG
     const svg = renderMessageSVG(messageText, messageMode, messageSecret);
 
-    if (format === 'svg') {
-      return new NextResponse(svg, {
-        headers: {
-          'Content-Type': 'image/svg+xml',
-          'Cache-Control': 'public, max-age=31536000, immutable',
-        },
-      });
-    }
-
-    // For PNG, we'd need sharp or similar - for now, return SVG
-    // PNG support can be added later with: npm install sharp
     return new NextResponse(svg, {
       headers: {
         'Content-Type': 'image/svg+xml',
