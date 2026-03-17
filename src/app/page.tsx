@@ -27,7 +27,6 @@ export default function Home() {
       router.push(`/${id}`);
     } catch (error) {
       console.error('Save error:', error);
-      alert('Failed to save message. Please try again.');
     }
   };
 

@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint src/",
     "test": "vitest run --pool=threads",
-    "test:watch": "vitest --pool=threads"
+    "test:watch": "vitest --pool=threads",
+    "build:static": "bash scripts/build-static.sh"
   },
   "dependencies": {
     "nanoid": "^5.0.0",

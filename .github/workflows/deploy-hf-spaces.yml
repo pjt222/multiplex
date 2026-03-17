@@ -1,0 +1,67 @@
+name: Deploy to Hugging Face Spaces
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: hf-spaces-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-hf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build static export
+        run: npm run build:static
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Upload to Hugging Face Spaces
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install huggingface_hub
+
+          python3 -c "
+          from huggingface_hub import HfApi
+          import os
+
+          api = HfApi(token=os.environ['HF_TOKEN'])
+
+          # Upload HF Spaces README (configures the Space)
+          api.upload_file(
+              path_or_fileobj='hf-spaces/README.md',
+              path_in_repo='README.md',
+              repo_id='pjt222/multiplex-encoder',
+              repo_type='space',
+          )
+          print('Uploaded Space config')
+
+          # Upload the static export
+          api.upload_folder(
+              folder_path='out',
+              repo_id='pjt222/multiplex-encoder',
+              repo_type='space',
+              allow_patterns=['**'],
+              delete_patterns=['*'],  # Clean deploy
+          )
+          print('Static export uploaded to HF Spaces!')
+          "
