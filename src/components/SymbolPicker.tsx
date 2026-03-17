@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { EncodingMode, Trit } from '@/lib/types';
 import { COLORS, TRIT_SYMBOLS } from '@/lib/constants';
 import { bitsToChar, balancedTernaryToText } from '@/lib/encoding';
@@ -57,7 +57,7 @@ export function SymbolPicker({ mode, onDecoded }: SymbolPickerProps) {
   }, [mode, selectedBits, selectedTrits]);
 
   // Update parent when decoded changes
-  useMemo(() => {
+  useEffect(() => {
     onDecoded(decoded);
   }, [decoded, onDecoded]);
 

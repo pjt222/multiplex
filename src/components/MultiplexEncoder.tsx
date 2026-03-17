@@ -38,6 +38,7 @@ export function MultiplexEncoder({
   const [mode, setMode] = useState<EncodingMode>(initialMode);
   const [showLabels, setShowLabels] = useState(true);
   const [useSymbolPicker, setUseSymbolPicker] = useState(false);
+  const [pickerResetKey, setPickerResetKey] = useState(0);
 
   // Animation state
   const [animating, setAnimating] = useState(false);
@@ -130,6 +131,7 @@ export function MultiplexEncoder({
   const resetAnimation = useCallback(() => {
     setAnimating(false);
     setVisibleCount(Infinity);
+    setPickerResetKey(k => k + 1);
   }, []);
 
   // Symbols to display
@@ -213,6 +215,7 @@ export function MultiplexEncoder({
             {/* Symbol Picker Mode */}
             {useSymbolPicker && (mode === 'cj' || mode === 'ternary') ? (
               <SymbolPicker
+                key={pickerResetKey}
                 mode={mode}
                 onDecoded={(text) => setInputText(text)}
               />
