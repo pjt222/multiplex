@@ -28,28 +28,31 @@ export function AnimationControls({
   const progress = visibleCount === Infinity ? 100 : Math.round((visibleCount / totalCount) * 100);
 
   return (
-    <div className="bg-gray-900 rounded-lg p-3">
+    <div className="panel rounded-lg p-3">
       <div className="flex items-center gap-3">
         {/* Play/Stop buttons */}
         <div className="flex gap-1">
           {!animating ? (
             <button
               onClick={onPlay}
-              className="px-3 py-1 bg-green-600 hover:bg-green-500 rounded text-xs font-mono"
+              aria-label="Play animation"
+              className="px-3 py-1 min-h-[44px] bg-accent/20 text-accent border border-accent/40 hover:bg-accent/30 rounded text-xs font-display uppercase tracking-wider transition-all"
             >
               Play
             </button>
           ) : (
             <button
               onClick={onPause}
-              className="px-3 py-1 bg-yellow-600 hover:bg-yellow-500 rounded text-xs font-mono"
+              aria-label="Pause animation"
+              className="px-3 py-1 min-h-[44px] bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 hover:bg-yellow-500/30 rounded text-xs font-display uppercase tracking-wider transition-all"
             >
               Pause
             </button>
           )}
           <button
             onClick={onReset}
-            className="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs font-mono"
+            aria-label="Reset animation"
+            className="px-3 py-1 min-h-[44px] bg-white/[0.06] text-text-muted border border-border-panel hover:border-accent/30 hover:text-accent rounded text-xs font-display uppercase tracking-wider transition-all"
           >
             Reset
           </button>
@@ -57,29 +60,30 @@ export function AnimationControls({
 
         {/* Speed slider */}
         <div className="flex items-center gap-2 flex-1">
-          <span className="text-xs text-gray-500">Speed:</span>
+          <label htmlFor="speed-slider" className="text-xs text-text-muted font-display uppercase tracking-wider">Speed:</label>
           <input
+            id="speed-slider"
             type="range"
             min="50"
             max="500"
             step="50"
             value={SPEED_SLIDER_OFFSET - speed}
             onChange={(e) => onSpeedChange(SPEED_SLIDER_OFFSET - parseInt(e.target.value))}
-            className="flex-1 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+            className="flex-1"
           />
-          <span className="text-xs text-gray-400 w-12">{speed}ms</span>
+          <span className="text-xs text-text-muted w-12">{speed}ms</span>
         </div>
 
         {/* Progress */}
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-text-muted">
           {displayCount}/{totalCount}
         </span>
       </div>
 
       {/* Progress bar */}
-      <div className="mt-2 h-1 bg-gray-800 rounded-full overflow-hidden">
+      <div className="mt-2 h-1 bg-white/[0.06] rounded-full overflow-hidden">
         <div
-          className="h-full bg-green-500 transition-all duration-100"
+          className="h-full bg-accent transition-all duration-100"
           style={{ width: `${progress}%` }}
         />
       </div>

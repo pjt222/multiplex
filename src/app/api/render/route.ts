@@ -37,6 +37,22 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Validate text length
+    if (messageText.length > 10000) {
+      return NextResponse.json(
+        { error: 'Text too long (max 10,000 characters)' },
+        { status: 400 }
+      );
+    }
+
+    // Validate secret length
+    if (messageSecret && messageSecret.length > 10000) {
+      return NextResponse.json(
+        { error: 'Secret too long (max 10,000 characters)' },
+        { status: 400 }
+      );
+    }
+
     // Validate mode
     if (!['full', 'cj', 'ternary', 'stealth'].includes(messageMode)) {
       return NextResponse.json(

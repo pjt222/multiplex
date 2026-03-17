@@ -166,9 +166,9 @@ export function MolecularSymbol({
  */
 export function MolecularLegend() {
   return (
-    <div className="bg-gray-900 rounded-lg p-3 text-xs">
-      <div className="text-green-400 font-semibold mb-2">Stereochemistry Notation</div>
-      <div className="space-y-2 text-gray-400">
+    <div className="panel rounded-lg p-3 text-xs">
+      <div className="text-accent font-display uppercase tracking-[1.5px] text-[11px] mb-2">Stereochemistry Notation</div>
+      <div className="space-y-2 text-text-muted">
         <div className="flex items-center gap-3">
           <svg width="30" height="12">
             <line x1="2" y1="6" x2="28" y2="6" stroke="#7e4e90" strokeWidth="2" strokeLinecap="round" strokeDasharray="3,2" />
@@ -187,7 +187,7 @@ export function MolecularLegend() {
           </svg>
           <span>Wedge (toward) = <span className="text-green-400">+1</span></span>
         </div>
-        <div className="text-gray-500 mt-2 pt-2 border-t border-gray-800">
+        <div className="text-text-muted mt-2 pt-2 border-t border-border-panel">
           Reading order: Top → Bottom-left → Bottom-right
         </div>
       </div>

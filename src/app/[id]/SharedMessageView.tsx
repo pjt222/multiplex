@@ -40,19 +40,19 @@ export function SharedMessageView({ id, text, mode, secret, createdAt }: SharedM
         <div className="flex gap-2">
           <button
             onClick={handleCopyLink}
-            className="flex-1 py-2 bg-green-600 rounded text-xs text-white hover:bg-green-500"
+            className="flex-1 py-2 min-h-[44px] bg-accent/20 text-accent border border-accent/40 hover:bg-accent/30 rounded text-xs font-display uppercase tracking-wider transition-all shadow-glow-cyan-sm"
           >
             {copied ? 'Copied!' : 'Copy Link'}
           </button>
           <Link
             href="/"
-            className="flex-1 py-2 bg-gray-800 rounded text-xs text-gray-400 hover:bg-gray-700 text-center"
+            className="flex-1 py-2 min-h-[44px] bg-white/[0.06] border border-border-panel rounded text-xs text-text-muted hover:border-accent/30 hover:text-accent text-center font-display uppercase tracking-wider transition-all flex items-center justify-center"
           >
             Create New
           </Link>
         </div>
 
-        <div className="text-center text-xs text-gray-600">
+        <div className="text-center text-xs text-text-muted">
           Created {new Date(createdAt).toLocaleDateString()}
         </div>
       </div>

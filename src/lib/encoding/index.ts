@@ -26,6 +26,20 @@ export * from './ternary';
 export * from './binary';
 
 /**
+ * Validate that text contains only printable ASCII characters.
+ * Returns the first non-ASCII character found, or null if all valid.
+ */
+export function findNonAsciiChar(text: string): string | null {
+  for (const char of text) {
+    const code = char.charCodeAt(0);
+    if (code < 32 || code > 126) {
+      return char;
+    }
+  }
+  return null;
+}
+
+/**
  * Unified encode function - encodes text based on mode.
  */
 export function encode(

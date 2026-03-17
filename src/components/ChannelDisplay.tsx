@@ -18,7 +18,7 @@ function ChannelRow({ label, bits, color, isTernary = false }: ChannelRowProps) 
 
   return (
     <div className="flex items-center gap-2 text-xs font-mono">
-      <span className="w-16 text-gray-400">{label}:</span>
+      <span className="w-16 text-text-muted">{label}:</span>
       <span style={{ color }} className="break-all">
         {displayValue}
       </span>
@@ -33,8 +33,8 @@ interface ChannelDisplayProps {
 
 export function ChannelDisplay({ channels, mode }: ChannelDisplayProps) {
   return (
-    <div className="bg-gray-900 rounded-lg p-3 space-y-1">
-      <p className="text-xs text-gray-500 mb-2">Channels:</p>
+    <div className="panel rounded-lg p-3 space-y-1">
+      <p className="text-[11px] text-text-muted mb-2 font-display uppercase tracking-[1.5px]">Channels</p>
 
       {mode === 'ternary' && (
         <>
@@ -46,12 +46,12 @@ export function ChannelDisplay({ channels, mode }: ChannelDisplayProps) {
 
       {mode === 'stealth' && (
         <>
-          <ChannelRow label="shape" bits={channels.shape || ''} color="#888" />
+          <ChannelRow label="shape" bits={channels.shape || ''} color="#888899" />
           <ChannelRow label="fill" bits={channels.fill as Trit[]} color="#ef4444" isTernary />
           <ChannelRow label="size" bits={channels.size as Trit[]} color="#ef4444" isTernary />
           <ChannelRow label="alpha" bits={channels.alpha as Trit[]} color="#ef4444" isTernary />
-          <ChannelRow label="color" bits={channels.color || ''} color="#888" />
-          <ChannelRow label="angle" bits={channels.angle || ''} color="#888" />
+          <ChannelRow label="color" bits={channels.color || ''} color="#888899" />
+          <ChannelRow label="angle" bits={channels.angle || ''} color="#888899" />
         </>
       )}
 

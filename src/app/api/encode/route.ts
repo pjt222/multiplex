@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { EncodeRequest, EncodeResponse, EncodingMode } from '@/lib/types';
-import { encode, decode, extractChannels } from '@/lib/encoding';
+import { encode, decode, extractChannels, findNonAsciiChar, calculateStealthCapacity } from '@/lib/encoding';
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,6 +27,43 @@ export async function POST(request: NextRequest) {
         { error: 'Valid mode is required (full, cj, ternary, stealth)' },
         { status: 400 }
       );
+    }
+
+    if (secret && typeof secret === 'string' && secret.length > 10000) {
+      return NextResponse.json(
+        { error: 'Secret too long (max 10,000 characters)' },
+        { status: 400 }
+      );
+    }
+
+    // Validate ASCII-only input
+    const nonAsciiChar = findNonAsciiChar(text);
+    if (nonAsciiChar) {
+      return NextResponse.json(
+        { error: `Text contains non-ASCII character: "${nonAsciiChar}" (code ${nonAsciiChar.charCodeAt(0)}). Only printable ASCII (32-126) is supported.` },
+        { status: 400 }
+      );
+    }
+
+    if (secret) {
+      const nonAsciiSecret = findNonAsciiChar(secret);
+      if (nonAsciiSecret) {
+        return NextResponse.json(
+          { error: `Secret contains non-ASCII character: "${nonAsciiSecret}". Only printable ASCII (32-126) is supported.` },
+          { status: 400 }
+        );
+      }
+    }
+
+    // E2: Validate stealth secret fits within cover capacity
+    if (mode === 'stealth' && secret) {
+      const { charsCapacity } = calculateStealthCapacity(text.length);
+      if (secret.length > charsCapacity) {
+        return NextResponse.json(
+          { error: `Secret too long for cover text. Cover supports ${charsCapacity} characters but secret has ${secret.length}. Add more cover text or shorten the secret.` },
+          { status: 400 }
+        );
+      }
     }
 
     // Encode the message

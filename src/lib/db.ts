@@ -18,14 +18,23 @@ async function readMessages(): Promise<SavedMessage[]> {
   try {
     const data = await fs.readFile(MESSAGES_FILE, 'utf-8');
     return JSON.parse(data);
-  } catch {
-    return [];
+  } catch (error: unknown) {
+    // File doesn't exist yet — safe to return empty array
+    if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return [];
+    }
+    // Any other error (corrupted JSON, permission denied, disk failure) must not be swallowed
+    console.error('Failed to read messages file:', error);
+    throw error;
   }
 }
 
 async function writeMessages(messages: SavedMessage[]): Promise<void> {
   await ensureDataDir();
-  await fs.writeFile(MESSAGES_FILE, JSON.stringify(messages, null, 2));
+  // Atomic write: write to temp file then rename to prevent data loss on crash
+  const tmpFile = MESSAGES_FILE + '.tmp';
+  await fs.writeFile(tmpFile, JSON.stringify(messages, null, 2));
+  await fs.rename(tmpFile, MESSAGES_FILE);
 }
 
 /**

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import type { EncodingMode, SymbolData, BinarySymbolData, TernarySymbolData, StealthSymbolData } from '@/lib/types';
 import { MODES, TRITS_PER_CHAR } from '@/lib/constants';
@@ -13,6 +13,8 @@ import { Legend } from './Legend';
 import { SymbolPicker } from './SymbolPicker';
 import { MolecularSymbol, MolecularLegend } from './MolecularSymbol';
 import { StealthDisplay, StealthLegend } from './StealthDisplay';
+
+const INPUT_DEBOUNCE_MS = 150;
 
 interface MultiplexEncoderProps {
   initialText?: string;
@@ -31,6 +33,8 @@ export function MultiplexEncoder({
 }: MultiplexEncoderProps) {
   const [inputText, setInputText] = useState(initialText);
   const [secretText, setSecretText] = useState(initialSecret);
+  const [debouncedText, setDebouncedText] = useState(initialText);
+  const [debouncedSecret, setDebouncedSecret] = useState(initialSecret);
   const [mode, setMode] = useState<EncodingMode>(initialMode);
   const [showLabels, setShowLabels] = useState(true);
   const [useSymbolPicker, setUseSymbolPicker] = useState(false);
@@ -40,16 +44,27 @@ export function MultiplexEncoder({
   const [visibleCount, setVisibleCount] = useState<number>(Infinity);
   const [speed, setSpeed] = useState(150);
 
+  // Debounce text input
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedText(inputText), INPUT_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [inputText]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSecret(secretText), INPUT_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [secretText]);
+
   // Capacity calculations for stealth mode
-  const { tritsAvailable, charsCapacity } = calculateStealthCapacity(inputText.length);
-  const secretTritsNeeded = secretText.length * TRITS_PER_CHAR;
+  const { tritsAvailable, charsCapacity } = calculateStealthCapacity(debouncedText.length);
+  const secretTritsNeeded = debouncedSecret.length * TRITS_PER_CHAR;
   const canFitSecret = tritsAvailable >= secretTritsNeeded;
-  const symbolsNeeded = calculateTernarySymbols(inputText.length);
+  const symbolsNeeded = calculateTernarySymbols(debouncedText.length);
 
   // Encode the message
   const encoded = useMemo(() => {
-    return encode(inputText, mode, secretText);
-  }, [inputText, secretText, mode]);
+    return encode(debouncedText, mode, debouncedSecret);
+  }, [debouncedText, debouncedSecret, mode]);
 
   // Extract channels for display
   const channels = useMemo(() => {
@@ -58,9 +73,9 @@ export function MultiplexEncoder({
 
   // Decode main message
   const decoded = useMemo(() => {
-    if (mode === 'stealth') return inputText;
+    if (mode === 'stealth') return debouncedText;
     return decode(encoded, mode).text;
-  }, [encoded, mode, inputText]);
+  }, [encoded, mode, debouncedText]);
 
   // Decode secret (stealth mode only)
   const decodedSecret = useMemo(() => {
@@ -72,18 +87,18 @@ export function MultiplexEncoder({
   const stealthData = useMemo(() => {
     if (mode !== 'stealth') return null;
 
-    const coverTrits = textToBalancedTernary(inputText);
-    const secretTrits = textToBalancedTernary(secretText);
-    const coverChars = inputText.split('');
+    const coverTrits = textToBalancedTernary(debouncedText);
+    const secretTrits = textToBalancedTernary(debouncedSecret);
+    const coverChars = debouncedText.split('');
 
     return { coverTrits, secretTrits, coverChars };
-  }, [mode, inputText, secretText]);
+  }, [mode, debouncedText, debouncedSecret]);
 
   // Reset animation when input or mode changes
   useEffect(() => {
     setAnimating(false);
     setVisibleCount(Infinity);
-  }, [inputText, secretText, mode]);
+  }, [debouncedText, debouncedSecret, mode]);
 
   // Animation interval
   useEffect(() => {
@@ -135,23 +150,24 @@ export function MultiplexEncoder({
   };
 
   return (
-    <div className="min-h-screen text-gray-100 p-4">
+    <div className="min-h-screen text-text-primary p-4">
       <div className="max-w-2xl mx-auto space-y-4">
         {/* Header */}
         <div className="text-center relative">
           <Link
             href="/about"
-            className="absolute right-0 top-0 text-gray-500 hover:text-green-400 transition-colors"
+            className="absolute right-0 top-0 text-text-muted hover:text-accent transition-colors"
             title="About"
+            aria-label="About Multiplex Encoder"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
             </svg>
           </Link>
-          <h1 className="text-lg font-bold text-green-400 font-mono">
+          <h1 className="text-lg font-display uppercase tracking-[2px] text-accent glow-text">
             Multiplex Encoder
           </h1>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-text-muted">
             {MODES[mode].description}
           </p>
         </div>
@@ -163,23 +179,27 @@ export function MultiplexEncoder({
 
         {/* Input Mode Toggle */}
         {!readOnly && (mode === 'cj' || mode === 'ternary') && (
-          <div className="flex gap-1">
+          <div className="flex gap-1" role="tablist" aria-label="Input method">
             <button
+              role="tab"
+              aria-selected={!useSymbolPicker}
               onClick={() => setUseSymbolPicker(false)}
-              className={`flex-1 py-2 px-3 rounded text-xs font-mono transition-all ${
+              className={`flex-1 py-2 px-3 rounded text-xs font-display uppercase tracking-wider transition-all min-h-[44px] ${
                 !useSymbolPicker
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                  ? 'bg-accent/20 text-accent border border-accent/40'
+                  : 'bg-white/[0.06] text-text-muted border border-border-panel hover:border-accent/30 hover:text-accent'
               }`}
             >
               Text Input
             </button>
             <button
+              role="tab"
+              aria-selected={useSymbolPicker}
               onClick={() => setUseSymbolPicker(true)}
-              className={`flex-1 py-2 px-3 rounded text-xs font-mono transition-all ${
+              className={`flex-1 py-2 px-3 rounded text-xs font-display uppercase tracking-wider transition-all min-h-[44px] ${
                 useSymbolPicker
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                  ? 'bg-accent/20 text-accent border border-accent/40'
+                  : 'bg-white/[0.06] text-text-muted border border-border-panel hover:border-accent/30 hover:text-accent'
               }`}
             >
               Symbol Picker
@@ -203,7 +223,8 @@ export function MultiplexEncoder({
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Enter message..."
                 rows={3}
-                className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-green-400 font-mono text-sm focus:outline-none focus:border-green-500 resize-y"
+                aria-label="Message text"
+                className="w-full bg-bg-primary border border-border-panel rounded px-3 py-2 text-accent font-mono text-sm focus:outline-none focus:border-accent focus:shadow-glow-cyan-sm resize-y transition-all"
               />
             )}
 
@@ -214,11 +235,12 @@ export function MultiplexEncoder({
                   onChange={(e) => setSecretText(e.target.value)}
                   placeholder="Secret message..."
                   rows={2}
-                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-red-400 font-mono text-sm focus:outline-none resize-y ${
-                    canFitSecret ? 'border-gray-700 focus:border-red-500' : 'border-red-600'
+                  aria-label="Secret message"
+                  className={`w-full bg-bg-primary border rounded px-3 py-2 text-red-400 font-mono text-sm focus:outline-none resize-y transition-all ${
+                    canFitSecret ? 'border-border-panel focus:border-red-500' : 'border-red-600'
                   }`}
                 />
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-text-muted">
                   Capacity: {tritsAvailable} trits, need {secretTritsNeeded} trits
                   {!canFitSecret && (
                     <span className="text-red-400 ml-2">
@@ -230,8 +252,8 @@ export function MultiplexEncoder({
             )}
 
             {mode === 'ternary' && !useSymbolPicker && (
-              <div className="text-xs text-gray-500">
-                {inputText.length} chars × {TRITS_PER_CHAR} trits = {inputText.length * TRITS_PER_CHAR} trits → {symbolsNeeded} symbols
+              <div className="text-xs text-text-muted">
+                {debouncedText.length} chars × {TRITS_PER_CHAR} trits = {debouncedText.length * TRITS_PER_CHAR} trits → {symbolsNeeded} symbols
               </div>
             )}
           </div>
@@ -250,7 +272,7 @@ export function MultiplexEncoder({
         />
 
         {/* Encoded visualization */}
-        <div className="bg-gray-900 rounded-lg p-4 min-h-[120px]">
+        <div className="panel rounded-lg p-4 min-h-[120px]">
           {mode === 'stealth' && stealthData ? (
             <StealthDisplay
               coverTrits={stealthData.coverTrits}
@@ -303,14 +325,14 @@ export function MultiplexEncoder({
         <ChannelDisplay channels={channels} mode={mode} />
 
         {/* Decoded */}
-        <div className="bg-gray-900 rounded-lg p-3 space-y-3">
+        <div className="panel rounded-lg p-3 space-y-3">
           <div>
-            <p className="text-xs text-gray-500">Decoded message:</p>
-            <p className="text-green-400 font-mono text-lg">{decoded}</p>
+            <p className="text-[11px] text-text-muted font-display uppercase tracking-[1.5px]">Decoded message</p>
+            <p className="text-accent font-mono text-lg glow-text">{decoded}</p>
           </div>
           {mode === 'stealth' && (
-            <div className="pt-2 border-t border-gray-800">
-              <p className="text-xs text-red-400">Decoded secret:</p>
+            <div className="pt-2 border-t border-border-panel">
+              <p className="text-[11px] text-red-400 font-display uppercase tracking-[1.5px]">Decoded secret</p>
               <p className="text-red-300 font-mono text-lg">{decodedSecret || '(need more cover text)'}</p>
             </div>
           )}
@@ -320,14 +342,15 @@ export function MultiplexEncoder({
         <div className="flex gap-2">
           <button
             onClick={() => setShowLabels(!showLabels)}
-            className="flex-1 py-2 bg-gray-800 rounded text-xs text-gray-400 hover:bg-gray-700"
+            aria-label={showLabels ? 'Hide labels' : 'Show labels'}
+            className="flex-1 py-2 min-h-[44px] bg-white/[0.06] border border-border-panel rounded text-xs text-text-muted hover:border-accent/30 hover:text-accent font-display uppercase tracking-wider transition-all"
           >
             {showLabels ? 'Hide' : 'Show'} labels
           </button>
           {onSave && !readOnly && (
             <button
               onClick={() => onSave(inputText, mode, mode === 'stealth' ? secretText : undefined)}
-              className="flex-1 py-2 bg-green-600 rounded text-xs text-white hover:bg-green-500"
+              className="flex-1 py-2 min-h-[44px] bg-accent/20 text-accent border border-accent/40 hover:bg-accent/30 rounded text-xs font-display uppercase tracking-wider transition-all shadow-glow-cyan-sm"
             >
               Share
             </button>

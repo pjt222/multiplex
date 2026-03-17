@@ -368,11 +368,11 @@ export function StealthDisplay({ coverTrits, secretTrits, coverChars, showLabels
  */
 export function StealthLegend() {
   return (
-    <div className="bg-gray-900 rounded-lg p-3 text-xs">
+    <div className="panel rounded-lg p-3 text-xs">
       <div className="space-y-3">
         <div>
-          <div className="text-green-400 font-semibold mb-1">Cover Message (bright, 0° rotation)</div>
-          <div className="space-y-1 text-gray-400 ml-2">
+          <div className="text-accent font-display uppercase tracking-[1.5px] text-[11px] mb-1">Cover Message (bright, 0° rotation)</div>
+          <div className="space-y-1 text-text-muted ml-2">
             <div className="flex items-center gap-2">
               <svg width="20" height="8">
                 <line x1="2" y1="4" x2="18" y2="4" stroke="#a855f7" strokeWidth="2" strokeDasharray="3,2" />
@@ -394,12 +394,12 @@ export function StealthLegend() {
           </div>
         </div>
         <div>
-          <div className="text-red-400 font-semibold mb-1">Secret Message (muted, 60° rotation)</div>
-          <div className="text-gray-500 ml-2">
+          <div className="text-red-400 font-display uppercase tracking-[1.5px] text-[11px] mb-1">Secret Message (muted, 60° rotation)</div>
+          <div className="text-text-muted ml-2">
             Same notation, rotated 60° and rendered behind cover bonds
           </div>
         </div>
-        <div className="text-gray-500 pt-2 border-t border-gray-800">
+        <div className="text-text-muted pt-2 border-t border-border-panel">
           Creates 6-pointed star pattern • Both use balanced ternary (6 trits/char)
         </div>
       </div>

@@ -29,8 +29,45 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate symbol structure for the given mode
+    const typedMode = mode as EncodingMode;
+
+    for (let i = 0; i < symbols.length; i++) {
+      const s = symbols[i];
+      if (typeof s !== 'object' || s === null) {
+        return NextResponse.json(
+          { error: `Invalid symbol at index ${i}: expected object` },
+          { status: 400 }
+        );
+      }
+
+      if (typedMode === 'ternary') {
+        if (!('fillTrit' in s && 'sizeTrit' in s && 'alphaTrit' in s)) {
+          return NextResponse.json(
+            { error: `Invalid ternary symbol at index ${i}: missing fillTrit, sizeTrit, or alphaTrit` },
+            { status: 400 }
+          );
+        }
+      } else if (typedMode === 'stealth') {
+        if (!('shape' in s && 'fillTrit' in s && 'sizeTrit' in s && 'alphaTrit' in s)) {
+          return NextResponse.json(
+            { error: `Invalid stealth symbol at index ${i}: missing required fields` },
+            { status: 400 }
+          );
+        }
+      } else {
+        // full or cj
+        if (!('shape' in s && 'fill' in s && 'raw' in s)) {
+          return NextResponse.json(
+            { error: `Invalid binary symbol at index ${i}: missing shape, fill, or raw` },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     // Decode the symbols
-    const { text, secret } = decode(symbols, mode as EncodingMode);
+    const { text, secret } = decode(symbols, typedMode);
 
     const response: DecodeResponse = {
       text,

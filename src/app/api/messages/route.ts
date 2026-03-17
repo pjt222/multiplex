@@ -30,6 +30,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (secret && typeof secret === 'string' && secret.length > 10000) {
+      return NextResponse.json(
+        { error: 'Secret too long (max 10,000 characters)' },
+        { status: 400 }
+      );
+    }
+
     // Save the message
     const id = await saveMessage(text, mode as EncodingMode, secret);
 

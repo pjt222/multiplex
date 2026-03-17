@@ -98,26 +98,26 @@ export function SymbolPicker({ mode, onDecoded }: SymbolPickerProps) {
 
   if (mode !== 'cj' && mode !== 'ternary') {
     return (
-      <div className="bg-gray-900 rounded-lg p-3 text-xs text-gray-500">
+      <div className="panel rounded-lg p-3 text-xs text-text-muted">
         Symbol picker available for CJ and Ternary modes. Use text input for other modes.
       </div>
     );
   }
 
   return (
-    <div className="bg-gray-900 rounded-lg p-3 space-y-3">
+    <div className="panel rounded-lg p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-500">Click symbols to build message:</span>
+        <span className="text-xs text-text-muted">Click symbols to build message:</span>
         <div className="flex gap-1">
           <button
             onClick={handleBackspace}
-            className="px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-gray-400"
+            className="px-2 py-1 bg-white/[0.06] hover:bg-white/[0.1] rounded text-xs text-text-muted"
           >
             ← Back
           </button>
           <button
             onClick={handleClear}
-            className="px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-gray-400"
+            className="px-2 py-1 bg-white/[0.06] hover:bg-white/[0.1] rounded text-xs text-text-muted"
           >
             Clear
           </button>
@@ -131,11 +131,11 @@ export function SymbolPicker({ mode, onDecoded }: SymbolPickerProps) {
             <button
               key={bits}
               onClick={() => handleCJClick(bits)}
-              className="w-14 h-14 bg-gray-800 hover:bg-gray-700 rounded-lg flex flex-col items-center justify-center transition-all hover:scale-105 active:scale-95"
+              className="w-14 h-14 bg-white/[0.06] hover:bg-white/[0.1] rounded-lg flex flex-col items-center justify-center transition-all hover:scale-105 active:scale-95"
               title={desc}
             >
-              <span className="text-2xl text-green-400">{label}</span>
-              <span className="text-[10px] text-gray-500">{bits}</span>
+              <span className="text-2xl text-accent">{label}</span>
+              <span className="text-[10px] text-text-muted">{bits}</span>
             </button>
           ))}
         </div>
@@ -144,16 +144,16 @@ export function SymbolPicker({ mode, onDecoded }: SymbolPickerProps) {
       {/* Ternary Mode Picker */}
       {mode === 'ternary' && (
         <div className="space-y-2">
-          <div className="text-xs text-gray-500 text-center">Select trits (−, 0, +):</div>
+          <div className="text-xs text-text-muted text-center">Select trits (−, 0, +):</div>
           <div className="flex gap-2 justify-center">
             {TERNARY_OPTIONS.map(({ trit, label }) => (
               <button
                 key={trit}
                 onClick={() => handleTritClick(trit)}
-                className="w-14 h-14 bg-gray-800 hover:bg-gray-700 rounded-lg flex flex-col items-center justify-center transition-all hover:scale-105 active:scale-95"
+                className="w-14 h-14 bg-white/[0.06] hover:bg-white/[0.1] rounded-lg flex flex-col items-center justify-center transition-all hover:scale-105 active:scale-95"
               >
-                <span className="text-2xl text-green-400 font-mono">{label}</span>
-                <span className="text-[10px] text-gray-500">{trit}</span>
+                <span className="text-2xl text-accent font-mono">{label}</span>
+                <span className="text-[10px] text-text-muted">{trit}</span>
               </button>
             ))}
           </div>
@@ -161,14 +161,14 @@ export function SymbolPicker({ mode, onDecoded }: SymbolPickerProps) {
       )}
 
       {/* Selected sequence display */}
-      <div className="bg-gray-950 rounded p-2 min-h-[40px]">
+      <div className="bg-bg-primary rounded p-2 min-h-[40px]">
         <div className="flex flex-wrap gap-1 items-center">
           {mode === 'cj' && selectedBits.map((bits, i) => {
             const symbol = CJ_SYMBOLS.find(s => s.bits === bits);
             const isCharBoundary = (i + 1) % 4 === 0;
             return (
               <span key={i} className={`text-lg ${isCharBoundary ? 'mr-2' : ''}`}>
-                <span className="text-green-400">{symbol?.label}</span>
+                <span className="text-accent">{symbol?.label}</span>
               </span>
             );
           })}
@@ -176,23 +176,23 @@ export function SymbolPicker({ mode, onDecoded }: SymbolPickerProps) {
             const isCharBoundary = (i + 1) % 6 === 0;
             return (
               <span key={i} className={`text-lg font-mono ${isCharBoundary ? 'mr-2' : ''}`}>
-                <span className="text-green-400">{TRIT_SYMBOLS[trit + 1]}</span>
+                <span className="text-accent">{TRIT_SYMBOLS[trit + 1]}</span>
               </span>
             );
           })}
           {(selectedBits.length === 0 && selectedTrits.length === 0) && (
-            <span className="text-gray-600 text-sm">No symbols selected</span>
+            <span className="text-text-muted/50 text-sm">No symbols selected</span>
           )}
         </div>
       </div>
 
       {/* Progress and decoded */}
       <div className="flex items-center justify-between text-xs">
-        <span className="text-gray-500">
+        <span className="text-text-muted">
           {getProgress() || 'Ready for next character'}
         </span>
         {decoded && (
-          <span className="text-green-400 font-mono">
+          <span className="text-accent font-mono">
             Decoded: "{decoded}"
           </span>
         )}

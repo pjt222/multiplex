@@ -17,7 +17,9 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(message);
+    // Strip secret from response to prevent plaintext leak
+    const { secret, ...safeMessage } = message;
+    return NextResponse.json(safeMessage);
   } catch (error) {
     console.error('Get message error:', error);
     return NextResponse.json(
