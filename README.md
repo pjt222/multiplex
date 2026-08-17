@@ -1,5 +1,7 @@
 # Multiplex Encoder
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/pjt222/multiplex)
+
 Visual encoding using orthogonal data channels. Encode messages into geometric symbols where each visual property (shape, color, size, opacity, rotation) carries independent data.
 
 ## Key Insights
